@@ -1,8 +1,7 @@
 (() => {
   'use strict';
 
-  const HIDDEN_SECONDS = 3;    // lecture du sujet, sans indication à l'écran
-  const DECISION_SECONDS = 5;  // compte à rebours animé
+  const DECISION_SECONDS = 10; // compte à rebours visible pour se décider
   const DEFAULT_DURATION = 30;
 
   // --- État de l'application ---
@@ -17,7 +16,7 @@
     hiddenTimeoutId: null,
     remaining: 0,
     paused: false,
-    phase: 'ready'     // ready | reading | decision | running | end
+    phase: 'ready'     // ready | decision | running | end
   };
 
   // --- Raccourcis DOM ---
@@ -32,14 +31,16 @@
     },
     readyText: $('ready-text'),
     topic: $('topic'),
+    pauseBadge: $('pause-badge'),
+    pauseHint: $('pause-hint'),
     presTopic: $('pres-topic'),
     timer: $('timer-display'),
     decision: $('decision-display'),
     decisionBar: $('decision-bar'),
+    gameActions: $('game-actions'),
     btnReady: $('btn-ready'),
     btnSkip: $('btn-skip'),
     btnStartNow: $('btn-start-now'),
-    btnPause: $('btn-pause'),
     btnNextPlayer: $('btn-next-player'),
     btnPrev: $('btn-prev'),
     btnNext: $('btn-next'),
@@ -120,8 +121,9 @@
     // Largeur utile = largeur du conteneur moins son padding réel
     const cs = getComputedStyle(container);
     const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
     const maxW = container.clientWidth - padX - FIT_SAFETY_X;
-    const maxH = container.clientHeight;
+    const maxH = container.clientHeight - padY;
     if (maxW <= 0 || maxH <= 0) return; // conteneur masqué
 
     // Contraint le bloc à la largeur utile pour que le retour à la ligne
@@ -146,7 +148,6 @@
     }
 
     let finalSize = Math.max(FIT_MIN_PX, Math.floor(min * FIT_SCALE));
-    // Ne pas appliquer la réduction si la taille de base ne tient déjà pas
     container.style.fontSize = finalSize + 'px';
   }
 
@@ -179,6 +180,9 @@
     state.phase = 'ready';
     state.skipUsed = false;
     state.paused = false;
+    el.topic.classList.remove('clickable', 'paused');
+    el.pauseBadge.classList.add('hidden');
+    el.pauseHint.classList.add('hidden');
     el.readyText.textContent = 'Es-tu prêt ?';
     showScreen('ready');
   }
@@ -189,46 +193,36 @@
     showTopicAndDecision();
   }
 
-  // Phase 1 : 3 s cachées (sujet seul), phase 2 : 5 s avec animation.
+  // Compte à rebours visible de 10 s pour accepter ou refuser le sujet.
   function showTopicAndDecision() {
     stopTimer();
-    state.phase = 'reading';
+    state.phase = 'decision';
 
     el.timer.classList.add('hidden');
-    el.decision.classList.add('hidden');
-    el.decisionBar.classList.remove('running');
+    el.topic.classList.remove('clickable', 'paused');
+    el.pauseBadge.classList.add('hidden');
+    el.pauseHint.classList.add('hidden');
 
-    el.btnSkip.classList.remove('hidden');
+    el.gameActions.classList.remove('hidden');
     el.btnSkip.disabled = state.skipUsed;
     el.btnSkip.textContent = state.skipUsed
       ? 'Sujet déjà passé'
       : 'Passer le sujet (1 fois)';
-    el.btnStartNow.classList.remove('hidden');
-    el.btnPause.classList.add('hidden');
 
-    showScreen('game');
-    setTopicText(el.topic, currentTopic());
-
-    state.hiddenTimeoutId = setTimeout(startDecisionCountdown, HIDDEN_SECONDS * 1000);
-  }
-
-  function startDecisionCountdown() {
-    state.phase = 'decision';
     el.decision.classList.remove('hidden');
     el.decisionBar.style.animationDuration = DECISION_SECONDS + 's';
-    // Relance l'animation CSS depuis le début
     el.decisionBar.classList.remove('running');
     void el.decisionBar.offsetWidth;
     el.decisionBar.classList.add('running');
 
-    // La barre de décision modifie la hauteur disponible : on réajuste
-    requestAnimationFrame(refit);
+    showScreen('game');
+    setTopicText(el.topic, currentTopic());
 
     state.hiddenTimeoutId = setTimeout(startTimer, DECISION_SECONDS * 1000);
   }
 
   function skipTopic() {
-    if ((state.phase !== 'reading' && state.phase !== 'decision') || state.skipUsed) return;
+    if (state.phase !== 'decision' || state.skipUsed) return;
     state.skipUsed = true;
     nextTopic();
     showTopicAndDecision();
@@ -242,10 +236,11 @@
 
     el.decision.classList.add('hidden');
     el.decisionBar.classList.remove('running');
-    el.btnSkip.classList.add('hidden');
-    el.btnStartNow.classList.add('hidden');
-    el.btnPause.classList.remove('hidden');
-    el.btnPause.textContent = '⏸ Pause';
+    el.gameActions.classList.add('hidden');
+    el.topic.classList.add('clickable');
+    el.topic.classList.remove('paused');
+    el.pauseBadge.classList.add('hidden');
+    el.pauseHint.classList.remove('hidden');
     el.timer.classList.remove('hidden');
     renderTimer();
     requestAnimationFrame(refit);
@@ -266,12 +261,17 @@
   function togglePause() {
     if (state.phase !== 'running') return;
     state.paused = !state.paused;
-    el.btnPause.textContent = state.paused ? '▶ Reprendre' : '⏸ Pause';
+    el.topic.classList.toggle('paused', state.paused);
+    el.pauseBadge.classList.toggle('hidden', !state.paused);
+    requestAnimationFrame(refit);
   }
 
   function endRound() {
     stopTimer();
     state.phase = 'end';
+    el.topic.classList.remove('clickable', 'paused');
+    el.pauseBadge.classList.add('hidden');
+    el.pauseHint.classList.add('hidden');
     nextTopic(); // le prochain joueur aura un nouveau sujet
     showScreen('end');
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
@@ -319,7 +319,7 @@
   el.btnReady.addEventListener('click', startRound);
   el.btnSkip.addEventListener('click', skipTopic);
   el.btnStartNow.addEventListener('click', startTimer);
-  el.btnPause.addEventListener('click', togglePause);
+  el.topic.addEventListener('click', togglePause);
   el.btnNextPlayer.addEventListener('click', resetToReady);
   el.btnNext.addEventListener('click', presNext);
   el.btnPrev.addEventListener('click', presPrev);
