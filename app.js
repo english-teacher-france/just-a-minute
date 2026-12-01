@@ -33,7 +33,6 @@
     topic: $('topic'),
     pauseBadge: $('pause-badge'),
     pauseHint: $('pause-hint'),
-    endTopic: $('end-topic'),
     presTopic: $('pres-topic'),
     timer: $('timer-display'),
     decision: $('decision-display'),
@@ -273,7 +272,6 @@
     el.topic.classList.remove('clickable', 'paused');
     el.pauseBadge.classList.add('hidden');
     el.pauseHint.classList.add('hidden');
-    el.endTopic.textContent = 'Sujet : ' + currentTopic();
     nextTopic(); // le prochain joueur aura un nouveau sujet
     showScreen('end');
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);

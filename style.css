@@ -83,17 +83,6 @@ body {
   padding: 0 8px;
 }
 
-.end-topic {
-  font-size: clamp(1.2rem, 4.5vw, 1.8rem);
-  font-weight: 600;
-  line-height: 1.35;
-  max-width: 520px;
-  padding: 14px 20px;
-  border-radius: 16px;
-  background: rgba(255,255,255,.14);
-  border: 1px solid rgba(255,255,255,.22);
-}
-
 /* --- Sujet (taille de police calculée par app.js : fitText) ---
    Les mots ne sont jamais coupés : le retour à la ligne se fait
    uniquement entre les mots, et la police est réduite seulement si
