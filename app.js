@@ -31,7 +31,9 @@
     },
     readyText: $('ready-text'),
     topic: $('topic'),
+    pauseBadge: $('pause-badge'),
     pauseHint: $('pause-hint'),
+    endTopic: $('end-topic'),
     presTopic: $('pres-topic'),
     timer: $('timer-display'),
     decision: $('decision-display'),
@@ -180,6 +182,7 @@
     state.skipUsed = false;
     state.paused = false;
     el.topic.classList.remove('clickable', 'paused');
+    el.pauseBadge.classList.add('hidden');
     el.pauseHint.classList.add('hidden');
     el.readyText.textContent = 'Es-tu prêt ?';
     showScreen('ready');
@@ -198,6 +201,7 @@
 
     el.timer.classList.add('hidden');
     el.topic.classList.remove('clickable', 'paused');
+    el.pauseBadge.classList.add('hidden');
     el.pauseHint.classList.add('hidden');
 
     el.gameActions.classList.remove('hidden');
@@ -236,6 +240,7 @@
     el.gameActions.classList.add('hidden');
     el.topic.classList.add('clickable');
     el.topic.classList.remove('paused');
+    el.pauseBadge.classList.add('hidden');
     el.pauseHint.classList.remove('hidden');
     el.timer.classList.remove('hidden');
     renderTimer();
@@ -258,13 +263,17 @@
     if (state.phase !== 'running') return;
     state.paused = !state.paused;
     el.topic.classList.toggle('paused', state.paused);
+    el.pauseBadge.classList.toggle('hidden', !state.paused);
+    requestAnimationFrame(refit);
   }
 
   function endRound() {
     stopTimer();
     state.phase = 'end';
     el.topic.classList.remove('clickable', 'paused');
+    el.pauseBadge.classList.add('hidden');
     el.pauseHint.classList.add('hidden');
+    el.endTopic.textContent = 'Sujet : ' + currentTopic();
     nextTopic(); // le prochain joueur aura un nouveau sujet
     showScreen('end');
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);

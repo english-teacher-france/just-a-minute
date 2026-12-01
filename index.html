@@ -26,6 +26,7 @@
     <!-- ÉCRAN : jeu (mobile) -->
     <main id="screen-game" class="screen">
       <div id="timer-display" class="timer hidden">30</div>
+      <div id="pause-badge" class="pause-badge hidden">⏸ En pause</div>
       <div id="decision-display" class="decision hidden" aria-label="Compte à rebours avant le début">
         <div class="decision-track"><div id="decision-bar" class="decision-bar"></div></div>
       </div>
@@ -41,6 +42,8 @@
 
     <!-- ÉCRAN : fin de manche -->
     <main id="screen-end" class="screen">
+      <p class="big-message">Manche terminée !</p>
+      <p id="end-topic" class="end-topic"></p>
       <button id="btn-next-player" class="btn primary huge">Joueur suivant ▶</button>
     </main>
 
