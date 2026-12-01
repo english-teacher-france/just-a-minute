@@ -133,6 +133,15 @@ body {
   opacity: .85;
 }
 
+.pause-hint {
+  flex: 0 0 auto;
+  font-size: .95rem;
+  font-weight: 500;
+  opacity: .75;
+  max-width: 540px;
+  padding: 0 8px 12px;
+}
+
 /* --- Écran de jeu --- */
 #screen-game {
   justify-content: flex-start;

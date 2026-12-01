@@ -31,6 +31,7 @@
     },
     readyText: $('ready-text'),
     topic: $('topic'),
+    pauseHint: $('pause-hint'),
     presTopic: $('pres-topic'),
     timer: $('timer-display'),
     decision: $('decision-display'),
@@ -179,6 +180,7 @@
     state.skipUsed = false;
     state.paused = false;
     el.topic.classList.remove('clickable', 'paused');
+    el.pauseHint.classList.add('hidden');
     el.readyText.textContent = 'Es-tu prêt ?';
     showScreen('ready');
   }
@@ -196,6 +198,7 @@
 
     el.timer.classList.add('hidden');
     el.topic.classList.remove('clickable', 'paused');
+    el.pauseHint.classList.add('hidden');
 
     el.gameActions.classList.remove('hidden');
     el.btnSkip.disabled = state.skipUsed;
@@ -233,6 +236,7 @@
     el.gameActions.classList.add('hidden');
     el.topic.classList.add('clickable');
     el.topic.classList.remove('paused');
+    el.pauseHint.classList.remove('hidden');
     el.timer.classList.remove('hidden');
     renderTimer();
     requestAnimationFrame(refit);
@@ -260,6 +264,7 @@
     stopTimer();
     state.phase = 'end';
     el.topic.classList.remove('clickable', 'paused');
+    el.pauseHint.classList.add('hidden');
     nextTopic(); // le prochain joueur aura un nouveau sujet
     showScreen('end');
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
