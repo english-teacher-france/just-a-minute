@@ -19,6 +19,7 @@
     <!-- ÉCRAN : prêt ? -->
     <main id="screen-ready" class="screen active">
       <p id="ready-text" class="big-message">Es-tu prêt ?</p>
+      <p class="ready-info">Tu disposes de 10s pour accepter ou refuser le sujet tiré au sort.</p>
       <button id="btn-ready" class="btn primary huge">Oui, je suis prêt !</button>
     </main>
 
@@ -29,12 +30,11 @@
         <div class="decision-track"><div id="decision-bar" class="decision-bar"></div></div>
       </div>
 
-      <div id="topic" class="topic"><span>…</span></div>
+      <div id="topic" class="topic topic-card"><span>…</span></div>
 
       <div id="game-actions" class="actions">
         <button id="btn-skip" class="btn secondary">Passer le sujet (1 fois)</button>
         <button id="btn-start-now" class="btn primary">Commencer maintenant</button>
-        <button id="btn-pause" class="btn primary huge hidden">⏸ Pause</button>
       </div>
     </main>
 
