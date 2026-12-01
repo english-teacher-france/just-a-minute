@@ -50,6 +50,27 @@
     selMode: $('select-mode')
   };
 
+  // --- Maintien de l'écran allumé (Screen Wake Lock API) ---
+  let wakeLock = null;
+
+  async function requestWakeLock() {
+    if (!('wakeLock' in navigator) || wakeLock !== null) return;
+    try {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => {
+        wakeLock = null;
+      });
+    } catch (err) {
+      // Silencieux si non supporté ou refusé (ex. mode économie d'énergie)
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      requestWakeLock();
+    }
+  });
+
   // --- Utilitaires ---
   function shuffle(array) {
     const a = array.slice();
@@ -163,6 +184,7 @@
   }
 
   function startRound() {
+    requestWakeLock();
     state.skipUsed = false;
     showTopicAndDecision();
   }
@@ -335,6 +357,7 @@
   // --- Démarrage ---
   async function init() {
     await loadTopics();
+    requestWakeLock();
 
     const savedDuration = parseInt(localStorage.getItem('jam-duration'), 10);
     state.duration = [30, 40, 50, 60].includes(savedDuration)
