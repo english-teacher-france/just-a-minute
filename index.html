@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,69 +10,75 @@
 <body>
   <div id="app" class="mode-mobile">
 
-    <!-- Barre du haut -->
+    <!-- Top bar -->
     <header class="topbar">
       <h1 class="logo">Just a minute</h1>
-      <button id="btn-settings" class="icon-btn" aria-label="Paramètres">⚙️</button>
+      <button id="btn-settings" class="icon-btn" aria-label="Settings">⚙️</button>
     </header>
 
-    <!-- ÉCRAN : prêt ? -->
+    <!-- SCREEN: ready? -->
     <main id="screen-ready" class="screen active">
-      <p id="ready-text" class="big-message">Es-tu prêt ?</p>
-      <p class="ready-info">Tu disposes de 10s pour accepter ou refuser le sujet tiré au sort.</p>
-      <button id="btn-ready" class="btn primary huge">Oui, je suis prêt !</button>
+      <p id="ready-text" class="big-message">Are you ready?</p>
+      <p id="ready-info" class="ready-info">You have 10s to accept or decline the drawn topic.</p>
+      <button id="btn-ready" class="btn primary huge">Yes, I'm ready!</button>
     </main>
 
-    <!-- ÉCRAN : jeu (mobile) -->
+    <!-- SCREEN: game (mobile) -->
     <main id="screen-game" class="screen">
       <div id="timer-display" class="timer hidden">30</div>
-      <div id="pause-badge" class="pause-badge hidden">⏸ En pause</div>
-      <div id="decision-display" class="decision hidden" aria-label="Compte à rebours avant le début">
+      <div id="pause-badge" class="pause-badge hidden">⏸ Paused</div>
+      <div id="decision-display" class="decision hidden" aria-label="Countdown before start">
         <div class="decision-track"><div id="decision-bar" class="decision-bar"></div></div>
       </div>
 
       <div id="topic" class="topic topic-card"><span>…</span></div>
-      <p id="pause-hint" class="pause-hint hidden">Appuyez au milieu de l'écran pour mettre en pause et relancer le timer.</p>
+      <p id="pause-hint" class="pause-hint hidden">Tap the middle of the screen to pause and resume the timer.</p>
 
       <div id="game-actions" class="actions">
-        <button id="btn-skip" class="btn secondary">Passer le sujet (1 fois)</button>
-        <button id="btn-start-now" class="btn primary">Commencer maintenant</button>
+        <button id="btn-skip" class="btn secondary">Decline</button>
+        <button id="btn-start-now" class="btn primary">Accept</button>
       </div>
     </main>
 
-    <!-- ÉCRAN : fin de manche -->
+    <!-- SCREEN: end of round -->
     <main id="screen-end" class="screen">
-      <p class="big-message">Manche terminée !</p>
-      <button id="btn-next-player" class="btn primary huge">Joueur suivant ▶</button>
+      <p id="end-text" class="big-message">Round over!</p>
+      <button id="btn-next-player" class="btn primary huge">Next player ▶</button>
     </main>
 
-    <!-- ÉCRAN : mode présentation -->
+    <!-- SCREEN: presentation mode -->
     <main id="screen-presentation" class="screen">
-      <button id="btn-prev" class="nav-btn" aria-label="Sujet précédent">‹</button>
+      <button id="btn-prev" class="nav-btn" aria-label="Previous topic">‹</button>
       <div id="pres-topic" class="topic pres"><span>Are you ready?</span></div>
-      <button id="btn-next" class="nav-btn" aria-label="Sujet suivant">›</button>
+      <button id="btn-next" class="nav-btn" aria-label="Next topic">›</button>
     </main>
 
-    <!-- PARAMÈTRES -->
+    <!-- SETTINGS -->
     <div id="settings-overlay" class="overlay hidden">
       <div class="modal">
-        <h2>Paramètres</h2>
+        <h2 id="settings-title">Settings</h2>
 
-        <label for="select-duration">Durée de la manche</label>
+        <label id="label-language" for="select-language">Language</label>
+        <select id="select-language">
+          <option value="en" selected>English</option>
+          <option value="fr">Français</option>
+        </select>
+
+        <label id="label-duration" for="select-duration">Round duration</label>
         <select id="select-duration">
-          <option value="30" selected>30 secondes</option>
-          <option value="40">40 secondes</option>
-          <option value="50">50 secondes</option>
-          <option value="60">60 secondes</option>
+          <option value="30" selected>30 seconds</option>
+          <option value="40">40 seconds</option>
+          <option value="50">50 seconds</option>
+          <option value="60">60 seconds</option>
         </select>
 
-        <label for="select-mode">Mode d'affichage</label>
+        <label id="label-mode" for="select-mode">Display mode</label>
         <select id="select-mode">
-          <option value="mobile" selected>Mobile (jeu en groupe)</option>
-          <option value="presentation">Présentation (tableau blanc)</option>
+          <option value="mobile" selected>Mobile (group game)</option>
+          <option value="presentation">Presentation (whiteboard)</option>
         </select>
 
-        <button id="btn-close-settings" class="btn primary">Fermer</button>
+        <button id="btn-close-settings" class="btn primary">Close</button>
       </div>
     </div>
 

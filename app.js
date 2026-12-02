@@ -1,17 +1,68 @@
 (() => {
   'use strict';
 
-  const DECISION_SECONDS = 10; // compte à rebours visible pour se décider
+  const DECISION_SECONDS = 10; // visible countdown to decide
   const DEFAULT_DURATION = 30;
+  const DEFAULT_LANG = 'en';
 
-  // --- État de l'application ---
+  const TRANSLATIONS = {
+    en: {
+      settingsAria: 'Settings',
+      readyText: 'Are you ready?',
+      readyInfo: 'You have 10s to accept or decline the drawn topic.',
+      btnReady: "Yes, I'm ready!",
+      pauseBadge: '⏸ Paused',
+      decisionAria: 'Countdown before start',
+      pauseHint: 'Tap the middle of the screen to pause and resume the timer.',
+      btnDecline: 'Decline',
+      btnAccept: 'Accept',
+      endText: 'Round over!',
+      btnNextPlayer: 'Next player ▶',
+      prevTopicAria: 'Previous topic',
+      nextTopicAria: 'Next topic',
+      settingsTitle: 'Settings',
+      labelLanguage: 'Language',
+      labelDuration: 'Round duration',
+      durationUnit: 'seconds',
+      labelMode: 'Display mode',
+      modeMobile: 'Mobile (group game)',
+      modePresentation: 'Presentation (whiteboard)',
+      btnClose: 'Close'
+    },
+    fr: {
+      settingsAria: 'Paramètres',
+      readyText: 'Es-tu prêt ?',
+      readyInfo: 'Tu disposes de 10s pour accepter ou refuser le sujet tiré au sort.',
+      btnReady: 'Oui, je suis prêt !',
+      pauseBadge: '⏸ En pause',
+      decisionAria: 'Compte à rebours avant le début',
+      pauseHint: "Appuyez au milieu de l'écran pour mettre en pause et relancer le timer.",
+      btnDecline: 'Refuser',
+      btnAccept: 'Accepter',
+      endText: 'Manche terminée !',
+      btnNextPlayer: 'Joueur suivant ▶',
+      prevTopicAria: 'Sujet précédent',
+      nextTopicAria: 'Sujet suivant',
+      settingsTitle: 'Paramètres',
+      labelLanguage: 'Langue',
+      labelDuration: 'Durée de la manche',
+      durationUnit: 'secondes',
+      labelMode: "Mode d'affichage",
+      modeMobile: 'Mobile (jeu en groupe)',
+      modePresentation: 'Présentation (tableau blanc)',
+      btnClose: 'Fermer'
+    }
+  };
+
+  // --- Application state ---
   const state = {
     topics: [],
-    index: 0,          // position du sujet courant dans la liste mélangée
+    index: 0,          // current topic position in shuffled list
     duration: DEFAULT_DURATION,
     mode: 'mobile',
+    lang: DEFAULT_LANG,
     skipUsed: false,
-    presIndex: -1,     // -1 = affichage "Are you ready?"
+    presIndex: -1,     // -1 = show "Are you ready?"
     timerId: null,
     hiddenTimeoutId: null,
     remaining: 0,
@@ -19,7 +70,7 @@
     phase: 'ready'     // ready | decision | running | end
   };
 
-  // --- Raccourcis DOM ---
+  // --- DOM shortcuts ---
   const $ = id => document.getElementById(id);
   const el = {
     app: $('app'),
@@ -30,6 +81,7 @@
       presentation: $('screen-presentation')
     },
     readyText: $('ready-text'),
+    readyInfo: $('ready-info'),
     topic: $('topic'),
     pauseBadge: $('pause-badge'),
     pauseHint: $('pause-hint'),
@@ -41,17 +93,58 @@
     btnReady: $('btn-ready'),
     btnSkip: $('btn-skip'),
     btnStartNow: $('btn-start-now'),
+    endText: $('end-text'),
     btnNextPlayer: $('btn-next-player'),
     btnPrev: $('btn-prev'),
     btnNext: $('btn-next'),
     btnSettings: $('btn-settings'),
     btnCloseSettings: $('btn-close-settings'),
     overlay: $('settings-overlay'),
+    settingsTitle: $('settings-title'),
+    labelLanguage: $('label-language'),
+    labelDuration: $('label-duration'),
+    labelMode: $('label-mode'),
+    selLanguage: $('select-language'),
     selDuration: $('select-duration'),
     selMode: $('select-mode')
   };
 
-  // --- Maintien de l'écran allumé (Screen Wake Lock API) ---
+  function t(key) {
+    return (TRANSLATIONS[state.lang] || TRANSLATIONS[DEFAULT_LANG])[key];
+  }
+
+  function applyLanguage(lang) {
+    state.lang = TRANSLATIONS[lang] ? lang : DEFAULT_LANG;
+    document.documentElement.lang = state.lang;
+
+    el.btnSettings.setAttribute('aria-label', t('settingsAria'));
+    el.readyText.textContent = t('readyText');
+    el.readyInfo.textContent = t('readyInfo');
+    el.btnReady.textContent = t('btnReady');
+    el.pauseBadge.textContent = t('pauseBadge');
+    el.decision.setAttribute('aria-label', t('decisionAria'));
+    el.pauseHint.textContent = t('pauseHint');
+    el.btnSkip.textContent = t('btnDecline');
+    el.btnStartNow.textContent = t('btnAccept');
+    el.endText.textContent = t('endText');
+    el.btnNextPlayer.textContent = t('btnNextPlayer');
+    el.btnPrev.setAttribute('aria-label', t('prevTopicAria'));
+    el.btnNext.setAttribute('aria-label', t('nextTopicAria'));
+
+    el.settingsTitle.textContent = t('settingsTitle');
+    el.labelLanguage.textContent = t('labelLanguage');
+    el.labelDuration.textContent = t('labelDuration');
+    el.labelMode.textContent = t('labelMode');
+    el.btnCloseSettings.textContent = t('btnClose');
+
+    Array.from(el.selDuration.options).forEach(opt => {
+      opt.textContent = `${opt.value} ${t('durationUnit')}`;
+    });
+    el.selMode.querySelector('option[value="mobile"]').textContent = t('modeMobile');
+    el.selMode.querySelector('option[value="presentation"]').textContent = t('modePresentation');
+  }
+
+  // --- Keep screen awake (Screen Wake Lock API) ---
   let wakeLock = null;
 
   async function requestWakeLock() {
@@ -62,7 +155,7 @@
         wakeLock = null;
       });
     } catch (err) {
-      // Silencieux si non supporté ou refusé (ex. mode économie d'énergie)
+      // Silent if unsupported or denied (e.g. battery saver mode)
     }
   }
 
@@ -72,7 +165,7 @@
     }
   });
 
-  // --- Utilitaires ---
+  // --- Utilities ---
   function shuffle(array) {
     const a = array.slice();
     for (let i = a.length - 1; i > 0; i--) {
@@ -88,10 +181,10 @@
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const text = await res.text();
       const list = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      if (list.length === 0) throw new Error('Fichier vide');
+      if (list.length === 0) throw new Error('Empty file');
       state.topics = shuffle(list);
     } catch (err) {
-      console.error('Impossible de charger topics.txt :', err);
+      console.error('Unable to load topics.txt:', err);
       state.topics = shuffle(['My family', 'Football', 'Pizza', 'Summer holidays']);
     }
   }
@@ -104,35 +197,27 @@
     state.index = (state.index + 1) % state.topics.length;
   }
 
-  // --- Ajustement automatique de la taille du texte ---
-  // Le texte revient à la ligne UNIQUEMENT entre les mots (jamais au milieu
-  // d'un mot). On cherche la plus grande police pour laquelle :
-  //   1. le mot le plus long tient sur une ligne (largeur utile),
-  //   2. le bloc complet tient dans la hauteur disponible.
-  const FIT_SAFETY_X = 4;    // px de sécurité horizontale (arrondis de rendu)
-  const FIT_SCALE = 0.95;    // légère réduction finale
-  const FIT_MAX_PX = 280;    // taille maximale
-  const FIT_MIN_PX = 12;     // taille minimale
+  // --- Automatic text sizing ---
+  const FIT_SAFETY_X = 4;    // horizontal safety px (rendering rounding)
+  const FIT_SCALE = 0.95;    // slight final scale down
+  const FIT_MAX_PX = 280;    // max font size
+  const FIT_MIN_PX = 12;     // min font size
 
   function fitText(container) {
     const span = container.firstElementChild;
     if (!span) return;
 
-    // Largeur utile = largeur du conteneur moins son padding réel
     const cs = getComputedStyle(container);
     const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
     const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
     const maxW = container.clientWidth - padX - FIT_SAFETY_X;
     const maxH = container.clientHeight - padY;
-    if (maxW <= 0 || maxH <= 0) return; // conteneur masqué
+    if (maxW <= 0 || maxH <= 0) return;
 
-    // Contraint le bloc à la largeur utile pour que le retour à la ligne
-    // se fasse entre les mots à chaque taille testée.
     span.style.width = maxW + 'px';
 
     const fits = size => {
       container.style.fontSize = size + 'px';
-      // scrollWidth > clientWidth => un mot dépasse (trop long pour la ligne)
       return span.scrollWidth <= span.clientWidth + 1 && span.offsetHeight <= maxH;
     };
 
@@ -174,7 +259,7 @@
     state.hiddenTimeoutId = null;
   }
 
-  // --- Mode mobile : déroulement d'une manche ---
+  // --- Mobile mode: round flow ---
   function resetToReady() {
     stopTimer();
     state.phase = 'ready';
@@ -183,7 +268,7 @@
     el.topic.classList.remove('clickable', 'paused');
     el.pauseBadge.classList.add('hidden');
     el.pauseHint.classList.add('hidden');
-    el.readyText.textContent = 'Es-tu prêt ?';
+    el.readyText.textContent = t('readyText');
     showScreen('ready');
   }
 
@@ -193,7 +278,7 @@
     showTopicAndDecision();
   }
 
-  // Compte à rebours visible de 10 s pour accepter ou refuser le sujet.
+  // Visible 10s countdown to accept or decline the topic.
   function showTopicAndDecision() {
     stopTimer();
     state.phase = 'decision';
@@ -205,9 +290,8 @@
 
     el.gameActions.classList.remove('hidden');
     el.btnSkip.disabled = state.skipUsed;
-    el.btnSkip.textContent = state.skipUsed
-      ? 'Sujet déjà passé'
-      : 'Passer le sujet (1 fois)';
+    el.btnSkip.textContent = t('btnDecline');
+    el.btnStartNow.textContent = t('btnAccept');
 
     el.decision.classList.remove('hidden');
     el.decisionBar.style.animationDuration = DECISION_SECONDS + 's';
@@ -272,12 +356,12 @@
     el.topic.classList.remove('clickable', 'paused');
     el.pauseBadge.classList.add('hidden');
     el.pauseHint.classList.add('hidden');
-    nextTopic(); // le prochain joueur aura un nouveau sujet
+    nextTopic(); // next player gets a new topic
     showScreen('end');
     if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
   }
 
-  // --- Mode présentation ---
+  // --- Presentation mode ---
   function renderPresentation() {
     setTopicText(
       el.presTopic,
@@ -299,7 +383,7 @@
     renderPresentation();
   }
 
-  // --- Changement de mode ---
+  // --- Mode switching ---
   function applyMode(mode) {
     state.mode = mode;
     stopTimer();
@@ -315,7 +399,7 @@
     }
   }
 
-  // --- Événements ---
+  // --- Events ---
   el.btnReady.addEventListener('click', startRound);
   el.btnSkip.addEventListener('click', skipTopic);
   el.btnStartNow.addEventListener('click', startTimer);
@@ -330,6 +414,11 @@
     if (e.target === el.overlay) el.overlay.classList.add('hidden');
   });
 
+  el.selLanguage.addEventListener('change', () => {
+    localStorage.setItem('jam-lang', el.selLanguage.value);
+    applyLanguage(el.selLanguage.value);
+  });
+
   el.selDuration.addEventListener('change', () => {
     state.duration = parseInt(el.selDuration.value, 10);
     localStorage.setItem('jam-duration', state.duration);
@@ -340,7 +429,7 @@
     applyMode(el.selMode.value);
   });
 
-  // Raccourcis clavier en mode présentation
+  // Keyboard shortcuts in presentation mode
   document.addEventListener('keydown', e => {
     if (state.mode !== 'presentation') return;
     if (e.key === 'ArrowRight' || e.key === ' ') {
@@ -350,14 +439,19 @@
     if (e.key === 'ArrowLeft') presPrev();
   });
 
-  // Réajuster le texte si la fenêtre change de taille / d'orientation
+  // Refit text on window resize / orientation change
   window.addEventListener('resize', refit);
   window.addEventListener('orientationchange', refit);
 
-  // --- Démarrage ---
+  // --- Init ---
   async function init() {
     await loadTopics();
     requestWakeLock();
+
+    const savedLang = localStorage.getItem('jam-lang');
+    const initialLang = TRANSLATIONS[savedLang] ? savedLang : DEFAULT_LANG;
+    el.selLanguage.value = initialLang;
+    applyLanguage(initialLang);
 
     const savedDuration = parseInt(localStorage.getItem('jam-duration'), 10);
     state.duration = [30, 40, 50, 60].includes(savedDuration)
