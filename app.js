@@ -9,7 +9,7 @@
     en: {
       settingsAria: 'Settings',
       readyText: 'Are you ready?',
-      readyInfo: 'You have 10s to accept or decline the drawn topic.',
+      readyInfo: 'You have 10s to accept or decline<br>the drawn topic.',
       btnReady: "Yes, I'm ready!",
       pauseBadge: '⏸ Paused',
       decisionAria: 'Countdown before start',
@@ -119,7 +119,7 @@
 
     el.btnSettings.setAttribute('aria-label', t('settingsAria'));
     el.readyText.textContent = t('readyText');
-    el.readyInfo.textContent = t('readyInfo');
+    el.readyInfo.innerHTML = t('readyInfo');
     el.btnReady.textContent = t('btnReady');
     el.pauseBadge.textContent = t('pauseBadge');
     el.decision.setAttribute('aria-label', t('decisionAria'));
