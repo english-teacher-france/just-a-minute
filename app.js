@@ -15,7 +15,6 @@
       decisionAria: 'Countdown before start',
       pauseHint: 'Tap the middle of the screen to pause and resume the timer.',
       btnDecline: 'Decline',
-      btnDeclined: 'Already declined',
       btnAccept: 'Accept',
       endText: 'Round over!',
       btnNextPlayer: 'Next player ▶',
@@ -39,7 +38,6 @@
       decisionAria: 'Compte à rebours avant le début',
       pauseHint: "Appuyez au milieu de l'écran pour mettre en pause et relancer le timer.",
       btnDecline: 'Refuser',
-      btnDeclined: 'Sujet déjà refusé',
       btnAccept: 'Accepter',
       endText: 'Manche terminée !',
       btnNextPlayer: 'Joueur suivant ▶',
@@ -126,7 +124,7 @@
     el.pauseBadge.textContent = t('pauseBadge');
     el.decision.setAttribute('aria-label', t('decisionAria'));
     el.pauseHint.textContent = t('pauseHint');
-    el.btnSkip.textContent = state.skipUsed ? t('btnDeclined') : t('btnDecline');
+    el.btnSkip.textContent = t('btnDecline');
     el.btnStartNow.textContent = t('btnAccept');
     el.endText.textContent = t('endText');
     el.btnNextPlayer.textContent = t('btnNextPlayer');
@@ -292,7 +290,7 @@
 
     el.gameActions.classList.remove('hidden');
     el.btnSkip.disabled = state.skipUsed;
-    el.btnSkip.textContent = state.skipUsed ? t('btnDeclined') : t('btnDecline');
+    el.btnSkip.textContent = t('btnDecline');
     el.btnStartNow.textContent = t('btnAccept');
 
     el.decision.classList.remove('hidden');
