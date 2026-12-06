@@ -1,0 +1,8 @@
+{
+  "name": "Just a minute",
+  "short_name": "Just a minute",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#1e3a8a",
+  "theme_color": "#1e3a8a"
+}

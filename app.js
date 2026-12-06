@@ -66,6 +66,7 @@
     timerId: null,
     hiddenTimeoutId: null,
     remaining: 0,
+    endTime: 0,
     paused: false,
     phase: 'ready'     // ready | decision | running | end
   };
@@ -142,6 +143,10 @@
     });
     el.selMode.querySelector('option[value="mobile"]').textContent = t('modeMobile');
     el.selMode.querySelector('option[value="presentation"]').textContent = t('modePresentation');
+
+    if (state.mode === 'presentation' && state.presIndex < 0) {
+      renderPresentation();
+    }
   }
 
   // --- Keep screen awake (Screen Wake Lock API) ---
@@ -162,6 +167,9 @@
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       requestWakeLock();
+      if (state.phase === 'running' && !state.paused) {
+        updateRemainingFromClock();
+      }
     }
   });
 
@@ -312,11 +320,18 @@
     showTopicAndDecision();
   }
 
+  function updateRemainingFromClock() {
+    state.remaining = Math.max(0, Math.ceil((state.endTime - Date.now()) / 1000));
+    renderTimer();
+    if (state.remaining <= 0) endRound();
+  }
+
   function startTimer() {
     stopTimer();
     state.phase = 'running';
     state.paused = false;
     state.remaining = state.duration;
+    state.endTime = Date.now() + state.duration * 1000;
 
     el.decision.classList.add('hidden');
     el.decisionBar.classList.remove('running');
@@ -331,10 +346,8 @@
 
     state.timerId = setInterval(() => {
       if (state.paused) return;
-      state.remaining--;
-      renderTimer();
-      if (state.remaining <= 0) endRound();
-    }, 1000);
+      updateRemainingFromClock();
+    }, 250);
   }
 
   function renderTimer() {
@@ -345,6 +358,11 @@
   function togglePause() {
     if (state.phase !== 'running') return;
     state.paused = !state.paused;
+    if (state.paused) {
+      state.remaining = Math.max(0, Math.ceil((state.endTime - Date.now()) / 1000));
+    } else {
+      state.endTime = Date.now() + state.remaining * 1000;
+    }
     el.topic.classList.toggle('paused', state.paused);
     el.pauseBadge.classList.toggle('hidden', !state.paused);
     requestAnimationFrame(refit);
@@ -365,7 +383,7 @@
   function renderPresentation() {
     setTopicText(
       el.presTopic,
-      state.presIndex < 0 ? 'Are you ready?' : state.topics[state.presIndex]
+      state.presIndex < 0 ? t('readyText') : state.topics[state.presIndex]
     );
   }
 
@@ -408,7 +426,11 @@
   el.btnNext.addEventListener('click', presNext);
   el.btnPrev.addEventListener('click', presPrev);
 
-  el.btnSettings.addEventListener('click', () => el.overlay.classList.remove('hidden'));
+  el.btnSettings.addEventListener('click', () => {
+    const midRound = state.phase === 'decision' || state.phase === 'running';
+    el.selMode.disabled = midRound;
+    el.overlay.classList.remove('hidden');
+  });
   el.btnCloseSettings.addEventListener('click', () => el.overlay.classList.add('hidden'));
   el.overlay.addEventListener('click', e => {
     if (e.target === el.overlay) el.overlay.classList.add('hidden');
@@ -425,6 +447,7 @@
   });
 
   el.selMode.addEventListener('change', () => {
+    if (state.phase === 'decision' || state.phase === 'running') return;
     localStorage.setItem('jam-mode', el.selMode.value);
     applyMode(el.selMode.value);
   });
@@ -445,6 +468,10 @@
 
   // --- Init ---
   async function init() {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
     await loadTopics();
     requestWakeLock();
 
