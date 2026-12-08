@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const DECISION_SECONDS = 10; // visible countdown to decide
+  const DEFAULT_DECISION_SECONDS = 10; // default visible countdown to decide
   const DEFAULT_DURATION = 30;
   const DEFAULT_LANG = 'en';
 
@@ -9,7 +9,7 @@
     en: {
       settingsAria: 'Settings',
       readyText: 'Are you ready?',
-      readyInfo: 'You have 10s to accept or decline<br>the drawn topic.',
+      readyInfo: 'You have {s}s to accept or decline<br>the drawn topic.',
       btnReady: "Yes, I'm ready!",
       pauseBadge: '⏸ Paused',
       decisionAria: 'Countdown before start',
@@ -23,6 +23,7 @@
       settingsTitle: 'Settings',
       labelLanguage: 'Language',
       labelDuration: 'Round duration',
+      labelDecisionTime: 'Decision time',
       durationUnit: 'seconds',
       labelMode: 'Display mode',
       modeMobile: 'Mobile (group game)',
@@ -32,7 +33,7 @@
     fr: {
       settingsAria: 'Paramètres',
       readyText: 'Es-tu prêt ?',
-      readyInfo: 'Tu disposes de 10s pour accepter ou refuser le sujet tiré au sort.',
+      readyInfo: 'Tu disposes de {s}s pour accepter ou refuser le sujet tiré au sort.',
       btnReady: 'Oui, je suis prêt !',
       pauseBadge: '⏸ En pause',
       decisionAria: 'Compte à rebours avant le début',
@@ -46,6 +47,7 @@
       settingsTitle: 'Paramètres',
       labelLanguage: 'Langue',
       labelDuration: 'Durée de la manche',
+      labelDecisionTime: 'Temps de décision',
       durationUnit: 'secondes',
       labelMode: "Mode d'affichage",
       modeMobile: 'Mobile (jeu en groupe)',
@@ -59,6 +61,7 @@
     topics: [],
     index: 0,          // current topic position in shuffled list
     duration: DEFAULT_DURATION,
+    decisionTime: DEFAULT_DECISION_SECONDS,
     mode: 'mobile',
     lang: DEFAULT_LANG,
     skipUsed: false,
@@ -104,9 +107,11 @@
     settingsTitle: $('settings-title'),
     labelLanguage: $('label-language'),
     labelDuration: $('label-duration'),
+    labelDecisionTime: $('label-decision-time'),
     labelMode: $('label-mode'),
     selLanguage: $('select-language'),
     selDuration: $('select-duration'),
+    selDecisionTime: $('select-decision-time'),
     selMode: $('select-mode')
   };
 
@@ -120,7 +125,7 @@
 
     el.btnSettings.setAttribute('aria-label', t('settingsAria'));
     el.readyText.textContent = t('readyText');
-    el.readyInfo.innerHTML = t('readyInfo');
+    el.readyInfo.innerHTML = t('readyInfo').replace('{s}', state.decisionTime);
     el.btnReady.textContent = t('btnReady');
     el.pauseBadge.textContent = t('pauseBadge');
     el.decision.setAttribute('aria-label', t('decisionAria'));
@@ -135,10 +140,14 @@
     el.settingsTitle.textContent = t('settingsTitle');
     el.labelLanguage.textContent = t('labelLanguage');
     el.labelDuration.textContent = t('labelDuration');
+    el.labelDecisionTime.textContent = t('labelDecisionTime');
     el.labelMode.textContent = t('labelMode');
     el.btnCloseSettings.textContent = t('btnClose');
 
     Array.from(el.selDuration.options).forEach(opt => {
+      opt.textContent = `${opt.value} ${t('durationUnit')}`;
+    });
+    Array.from(el.selDecisionTime.options).forEach(opt => {
       opt.textContent = `${opt.value} ${t('durationUnit')}`;
     });
     el.selMode.querySelector('option[value="mobile"]').textContent = t('modeMobile');
@@ -286,7 +295,7 @@
     showTopicAndDecision();
   }
 
-  // Visible 10s countdown to accept or decline the topic.
+  // Visible countdown to accept or decline the topic.
   function showTopicAndDecision() {
     stopTimer();
     state.phase = 'decision';
@@ -302,7 +311,7 @@
     el.btnStartNow.textContent = t('btnAccept');
 
     el.decision.classList.remove('hidden');
-    el.decisionBar.style.animationDuration = DECISION_SECONDS + 's';
+    el.decisionBar.style.animationDuration = state.decisionTime + 's';
     el.decisionBar.classList.remove('running');
     void el.decisionBar.offsetWidth;
     el.decisionBar.classList.add('running');
@@ -310,7 +319,7 @@
     showScreen('game');
     setTopicText(el.topic, currentTopic());
 
-    state.hiddenTimeoutId = setTimeout(startTimer, DECISION_SECONDS * 1000);
+    state.hiddenTimeoutId = setTimeout(startTimer, state.decisionTime * 1000);
   }
 
   function skipTopic() {
@@ -446,6 +455,12 @@
     localStorage.setItem('jam-duration', state.duration);
   });
 
+  el.selDecisionTime.addEventListener('change', () => {
+    state.decisionTime = parseInt(el.selDecisionTime.value, 10);
+    localStorage.setItem('jam-decision-time', state.decisionTime);
+    el.readyInfo.innerHTML = t('readyInfo').replace('{s}', state.decisionTime);
+  });
+
   el.selMode.addEventListener('change', () => {
     if (state.phase === 'decision' || state.phase === 'running') return;
     localStorage.setItem('jam-mode', el.selMode.value);
@@ -474,6 +489,12 @@
 
     await loadTopics();
     requestWakeLock();
+
+    const savedDecisionTime = parseInt(localStorage.getItem('jam-decision-time'), 10);
+    state.decisionTime = [10, 15, 20].includes(savedDecisionTime)
+      ? savedDecisionTime
+      : DEFAULT_DECISION_SECONDS;
+    el.selDecisionTime.value = state.decisionTime;
 
     const savedLang = localStorage.getItem('jam-lang');
     const initialLang = TRANSLATIONS[savedLang] ? savedLang : DEFAULT_LANG;
