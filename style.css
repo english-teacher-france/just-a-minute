@@ -271,12 +271,15 @@ body {
   color: var(--fg);
   font-size: clamp(3rem, 10vw, 8rem);
   line-height: 1;
+  padding-bottom: .12em;
   width: clamp(64px, 11vw, 136px);
   height: clamp(64px, 11vw, 136px);
   border-radius: 50%;
   cursor: pointer;
   transition: background .2s;
 }
+#btn-prev { padding-right: .06em; }
+#btn-next { padding-left: .06em; }
 .nav-btn:hover { background: rgba(255,255,255,.2); }
 .nav-btn:active { background: rgba(255,255,255,.3); }
 
