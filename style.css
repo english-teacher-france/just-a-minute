@@ -262,15 +262,22 @@ body {
 }
 .nav-btn {
   align-self: center;
-  background: rgba(255,255,255,.12);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,.1);
   border: none;
   color: var(--fg);
   font-size: clamp(3rem, 10vw, 8rem);
-  width: clamp(60px, 10vw, 140px);
-  height: 60%;
-  border-radius: 20px;
+  line-height: 1;
+  width: clamp(64px, 11vw, 136px);
+  height: clamp(64px, 11vw, 136px);
+  border-radius: 50%;
   cursor: pointer;
+  transition: background .2s;
 }
+.nav-btn:hover { background: rgba(255,255,255,.2); }
 .nav-btn:active { background: rgba(255,255,255,.3); }
 
 /* En mode présentation, la barre du haut est discrète */
