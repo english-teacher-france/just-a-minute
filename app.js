@@ -18,7 +18,6 @@
       readyText: 'Are you ready?',
       readyInfo: 'You have {s}s to accept or decline<br>the drawn topic.',
       btnReady: "Yes, I'm ready!",
-      pauseBadge: '⏸ Paused',
       pauseOverlay: '⏸ Paused<br><small>Tap to resume</small>',
       decisionAria: 'Countdown before start',
       pauseHint: 'Tap the middle of the screen to pause and resume the timer.',
@@ -53,7 +52,6 @@
       readyText: 'Es-tu prêt ?',
       readyInfo: 'Tu disposes de {s}s pour accepter ou refuser le sujet tiré au sort.',
       btnReady: 'Oui, je suis prêt !',
-      pauseBadge: '⏸ En pause',
       pauseOverlay: '⏸ En pause<br><small>Appuyez pour reprendre</small>',
       decisionAria: 'Compte à rebours avant le début',
       pauseHint: "Appuyez au milieu de l'écran pour mettre en pause et relancer le timer.",
@@ -118,7 +116,6 @@
     readyText: $('ready-text'),
     readyInfo: $('ready-info'),
     topic: $('topic'),
-    pauseBadge: $('pause-badge'),
     pauseOverlay: $('pause-overlay'),
     pauseOverlayText: $('pause-overlay-text'),
     pauseHint: $('pause-hint'),
@@ -173,7 +170,6 @@
     el.readyText.textContent = t('readyText');
     el.readyInfo.innerHTML = t('readyInfo').replace('{s}', state.decisionTime);
     el.btnReady.textContent = t('btnReady');
-    el.pauseBadge.textContent = t('pauseBadge');
     el.pauseOverlayText.innerHTML = t('pauseOverlay');
     el.decision.setAttribute('aria-label', t('decisionAria'));
     el.pauseHint.textContent = t('pauseHint');
@@ -460,7 +456,6 @@
     state.skipUsed = false;
     state.paused = false;
     el.topic.classList.remove('clickable', 'paused');
-    el.pauseBadge.classList.add('hidden');
     el.pauseOverlay.classList.add('hidden');
     el.pauseHint.classList.add('hidden');
     el.btnResetRound.classList.add('hidden');
@@ -480,7 +475,6 @@
 
     el.timerWrapper.classList.add('hidden');
     el.topic.classList.remove('clickable', 'paused');
-    el.pauseBadge.classList.add('hidden');
     el.pauseOverlay.classList.add('hidden');
     el.pauseHint.classList.add('hidden');
 
@@ -532,7 +526,6 @@
     el.gameActions.classList.add('hidden');
     el.topic.classList.add('clickable');
     el.topic.classList.remove('paused');
-    el.pauseBadge.classList.add('hidden');
     el.pauseOverlay.classList.add('hidden');
     el.pauseHint.classList.remove('hidden');
     el.btnResetRound.classList.remove('hidden');
@@ -565,7 +558,6 @@
       state.endTime = Date.now() + state.remaining * 1000;
     }
     el.topic.classList.toggle('paused', state.paused);
-    el.pauseBadge.classList.toggle('hidden', !state.paused);
     el.pauseOverlay.classList.toggle('hidden', !state.paused);
     requestAnimationFrame(refit);
   }
@@ -574,7 +566,6 @@
     stopTimer();
     state.phase = 'end';
     el.topic.classList.remove('clickable', 'paused');
-    el.pauseBadge.classList.add('hidden');
     el.pauseOverlay.classList.add('hidden');
     el.pauseHint.classList.add('hidden');
     el.btnResetRound.classList.add('hidden');
