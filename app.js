@@ -24,6 +24,7 @@
       btnDecline: 'Decline',
       btnAccept: 'Accept',
       btnResetRound: 'End round early',
+      confirmEndRound: 'End the round early?',
       endText: 'Round over!',
       btnNextPlayer: 'Next player ▶',
       prevTopicAria: 'Previous topic',
@@ -58,6 +59,7 @@
       btnDecline: 'Refuser',
       btnAccept: 'Accepter',
       btnResetRound: 'Terminer la manche',
+      confirmEndRound: 'Terminer la manche maintenant ?',
       endText: 'Manche terminée !',
       btnNextPlayer: 'Joueur suivant ▶',
       prevTopicAria: 'Sujet précédent',
@@ -629,7 +631,9 @@
   el.btnReady.addEventListener('click', startRound);
   el.btnSkip.addEventListener('click', skipTopic);
   el.btnStartNow.addEventListener('click', startTimer);
-  el.btnResetRound.addEventListener('click', endRound);
+  el.btnResetRound.addEventListener('click', () => {
+    if (confirm(t('confirmEndRound'))) endRound();
+  });
   el.topic.addEventListener('click', togglePause);
   el.btnNextPlayer.addEventListener('click', resetToReady);
   el.btnNext.addEventListener('click', presNext);
