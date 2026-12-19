@@ -6,6 +6,7 @@
   const DEFAULT_LANG = 'en';
   const MIN_PLAYERS = 3;
   const MAX_PLAYERS = 6;
+  const TIMER_RING_CIRCUMFERENCE = 2 * Math.PI * 52;
 
   const TRANSLATIONS = {
     en: {
@@ -125,7 +126,7 @@
     presCounter: $('pres-counter'),
     timerWrapper: $('timer-wrapper'),
     timer: $('timer-display'),
-    timerBar: $('timer-bar'),
+    timerRing: $('timer-ring'),
     decision: $('decision-display'),
     decisionBar: $('decision-bar'),
     gameActions: $('game-actions'),
@@ -546,9 +547,10 @@
     el.timer.textContent = rem;
     const isDanger = rem <= 10;
     el.timer.classList.toggle('danger', isDanger);
-    el.timerBar.classList.toggle('danger', isDanger);
+    el.timerRing.classList.toggle('danger', isDanger);
     const ratio = state.duration > 0 ? rem / state.duration : 0;
-    el.timerBar.style.transform = `scaleX(${Math.max(0, Math.min(1, ratio))})`;
+    const clamped = Math.max(0, Math.min(1, ratio));
+    el.timerRing.style.strokeDashoffset = TIMER_RING_CIRCUMFERENCE * (1 - clamped);
   }
 
   function togglePause() {
