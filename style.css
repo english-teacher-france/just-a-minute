@@ -275,13 +275,13 @@ body {
   flex: 0 0 auto;
   width: 100%;
   max-width: 540px;
-  padding: 12px 24px 16px;
+  padding: 12px 24px;
   border-radius: 20px;
   background: rgba(255,255,255,.12);
   border: 2px solid rgba(255,255,255,.22);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  align-items: center;
 }
 
 .timer {
@@ -293,23 +293,6 @@ body {
   text-shadow: 0 3px 12px rgba(0,0,0,.3);
 }
 .timer.danger { color: var(--danger); animation: pulse 1s infinite; }
-
-.timer-bar-track {
-  width: 100%;
-  height: 10px;
-  border-radius: 999px;
-  background: rgba(255,255,255,.2);
-  overflow: hidden;
-}
-.timer-bar {
-  width: 100%;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--accent);
-  transform-origin: left center;
-  transition: transform .25s linear, background .25s;
-}
-.timer-bar.danger { background: var(--danger); }
 
 @keyframes pulse {
   50% { transform: scale(1.06); }

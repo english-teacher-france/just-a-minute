@@ -125,7 +125,6 @@
     presCounter: $('pres-counter'),
     timerWrapper: $('timer-wrapper'),
     timer: $('timer-display'),
-    timerBar: $('timer-bar'),
     decision: $('decision-display'),
     decisionBar: $('decision-bar'),
     gameActions: $('game-actions'),
@@ -544,11 +543,7 @@
   function renderTimer() {
     const rem = Math.max(state.remaining, 0);
     el.timer.textContent = rem;
-    const isDanger = rem <= 10;
-    el.timer.classList.toggle('danger', isDanger);
-    el.timerBar.classList.toggle('danger', isDanger);
-    const ratio = state.duration > 0 ? rem / state.duration : 0;
-    el.timerBar.style.transform = `scaleX(${Math.max(0, Math.min(1, ratio))})`;
+    el.timer.classList.toggle('danger', rem <= 10);
   }
 
   function togglePause() {
