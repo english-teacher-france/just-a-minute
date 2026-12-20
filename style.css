@@ -273,56 +273,43 @@ body {
 
 .timer-wrapper {
   flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px 0;
-}
-
-.timer-circle {
-  position: relative;
-  width: clamp(120px, 34vw, 180px);
-  height: clamp(120px, 34vw, 180px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.timer-svg {
-  position: absolute;
-  inset: 0;
   width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
+  max-width: 540px;
+  padding: 12px 24px 16px;
+  border-radius: 20px;
+  background: rgba(255,255,255,.12);
+  border: 2px solid rgba(255,255,255,.22);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
-
-.timer-ring-bg {
-  fill: rgba(255,255,255,.1);
-  stroke: rgba(255,255,255,.2);
-  stroke-width: 8;
-}
-
-.timer-ring {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 8;
-  stroke-linecap: round;
-  stroke-dasharray: 326.73;
-  stroke-dashoffset: 0;
-  transition: stroke-dashoffset .25s linear, stroke .25s;
-}
-.timer-ring.danger { stroke: var(--danger); }
 
 .timer {
-  position: relative;
-  font-size: clamp(2.8rem, 12vw, 4.5rem);
+  font-size: clamp(3.5rem, 16vw, 6.5rem);
   font-weight: 900;
-  line-height: 1;
+  line-height: 1.05;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
   text-shadow: 0 3px 12px rgba(0,0,0,.3);
 }
 .timer.danger { color: var(--danger); animation: pulse 1s infinite; }
+
+.timer-bar-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.2);
+  overflow: hidden;
+}
+.timer-bar {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transform-origin: left center;
+  transition: transform .25s linear, background .25s;
+}
+.timer-bar.danger { background: var(--danger); }
 
 @keyframes pulse {
   50% { transform: scale(1.06); }
